@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: hemanta-portfolio-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/hemanta_portfolio}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  storage:
+    local-dir: ${UPLOAD_DIR:./uploads}

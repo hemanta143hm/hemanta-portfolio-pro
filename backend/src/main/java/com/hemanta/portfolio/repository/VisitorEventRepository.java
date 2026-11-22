@@ -1,0 +1,1 @@
+package com.hemanta.portfolio.repository;import com.hemanta.portfolio.entity.VisitorEvent;import org.springframework.data.jpa.repository.JpaRepository;public interface VisitorEventRepository extends JpaRepository<VisitorEvent,Long>{long countByEventType(String eventType);}

@@ -1,0 +1,36 @@
+name: Weekly Cloudflare D1 backup
+
+on:
+  schedule:
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export-d1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Wrangler
+        working-directory: cloudflare-worker
+        run: npm install --no-save wrangler@latest
+      - name: Export production D1 database
+        working-directory: cloudflare-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          mkdir -p backups
+          npx wrangler d1 export hemanta-portfolio-db --remote --output=./backups/d1-latest.sql
+      - name: Commit latest backup to this private repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f cloudflare-worker/backups/d1-latest.sql
+          git diff --cached --quiet || git commit -m "chore: refresh weekly D1 backup"
+          git push

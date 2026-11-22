@@ -1,0 +1,13 @@
+name = "hemanta-portfolio-api"
+main = "src/index.js"
+compatibility_date = "2026-11-22"
+workers_dev = true
+
+[vars]
+APP_ENV = "production"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hemanta-portfolio-db"
+database_id = "1bace452-8cf2-4688-b410-b9b8516fcf23"
+migrations_dir = "migrations"

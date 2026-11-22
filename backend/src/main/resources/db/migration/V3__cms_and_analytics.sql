@@ -1,0 +1,4 @@
+CREATE TABLE cms_entries (id BIGSERIAL PRIMARY KEY,module_key VARCHAR(60) NOT NULL,slug VARCHAR(180) NOT NULL,title VARCHAR(180) NOT NULL,summary VARCHAR(1200),data_json TEXT NOT NULL DEFAULT '{}',published BOOLEAN NOT NULL DEFAULT TRUE,featured BOOLEAN NOT NULL DEFAULT FALSE,sort_order INTEGER NOT NULL DEFAULT 0,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),CONSTRAINT uq_cms_module_slug UNIQUE(module_key,slug));
+CREATE INDEX idx_cms_module_published ON cms_entries(module_key,published,sort_order);
+CREATE TABLE visitor_events(id BIGSERIAL PRIMARY KEY,event_type VARCHAR(80) NOT NULL,path VARCHAR(500),referrer VARCHAR(500),visitor_key VARCHAR(100),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE INDEX idx_visitor_events_type ON visitor_events(event_type);
