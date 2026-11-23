@@ -1,0 +1,11 @@
+R2 optional mode
+- R2 bucket binding is intentionally omitted from wrangler.toml for now.
+- The Worker already checks env.PROFILE_BUCKET before using R2 routes.
+- Profile photo defaults to /hemanta-portrait.webp. Profile text and links continue using D1 CMS.
+- When you later create the R2 bucket, add this block to cloudflare-worker/wrangler.toml:
+
+[[r2_buckets]]
+binding = "PROFILE_BUCKET"
+bucket_name = "hemanta-profile-media"
+
+Then deploy the Worker. Do not add this block before the bucket exists.

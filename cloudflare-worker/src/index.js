@@ -108,6 +108,18 @@ async function handle(request, env) {
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
 
+  if (method === "GET" && path === "/api/v1/profile/photo") {
+    if (!env.PROFILE_BUCKET) return json({ message: "Profile photo storage is not configured." }, 503);
+    const object = await env.PROFILE_BUCKET.get("profile/hemanta-profile");
+    if (!object) return json({ message: "No uploaded profile photo." }, 404);
+    const headers = new Headers();
+    object.writeHttpMetadata(headers);
+    headers.set("etag", object.httpEtag);
+    headers.set("Cache-Control", "public, max-age=300");
+    headers.set("X-Content-Type-Options", "nosniff");
+    return new Response(object.body, { headers });
+  }
+
   if (method === "GET" && path === "/api/v1/health") {
     await env.DB.prepare("SELECT 1").first();
     return json({ status: "ok", service: "hemanta-portfolio-api", database: "connected" });
@@ -179,6 +191,45 @@ async function handle(request, env) {
 
   if (path.startsWith("/api/v1/admin/")) {
     if (!(await isOwner(request, env))) return json({ message: "Owner authentication required." }, 401, { "WWW-Authenticate": 'Basic realm="Hemanta Owner"' });
+
+    if (path === "/api/v1/admin/profile/photo" && method === "POST") {
+      if (!env.PROFILE_BUCKET) return json({ message: "Create the hemanta-profile-media R2 bucket and configure PROFILE_BUCKET first." }, 503);
+      const length = Number(request.headers.get("Content-Length") || 0);
+      if (length > 5_300_000) return json({ message: "Image must be 5 MB or smaller." }, 413);
+      let form;
+      try { form = await request.formData(); } catch { return json({ message: "Invalid image upload." }, 400); }
+      const file = form.get("photo");
+      if (!file || typeof file.arrayBuffer !== "function") return json({ message: "Choose a profile photo." }, 400);
+      if (file.size > 5 * 1024 * 1024) return json({ message: "Image must be 5 MB or smaller." }, 413);
+      const types = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+      const extension = types[file.type];
+      if (!extension) return json({ message: "Only JPG, PNG and WebP images are allowed." }, 415);
+      const bytes = await file.arrayBuffer();
+      const signature = new Uint8Array(bytes.slice(0, 12));
+      const valid = (file.type === "image/jpeg" && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff) ||
+        (file.type === "image/png" && signature[0] === 0x89 && signature[1] === 0x50 && signature[2] === 0x4e && signature[3] === 0x47 && signature[4] === 0x0d && signature[5] === 0x0a && signature[6] === 0x1a && signature[7] === 0x0a) ||
+        (file.type === "image/webp" && String.fromCharCode(...signature.slice(0, 4)) === "RIFF" && String.fromCharCode(...signature.slice(8, 12)) === "WEBP");
+      if (!valid) return json({ message: "The file content does not match its image type." }, 415);
+      await env.PROFILE_BUCKET.put("profile/hemanta-profile", bytes, { httpMetadata: { contentType: file.type, cacheControl: "public, max-age=300" } });
+      const photoUrl = `${url.origin}/api/v1/profile/photo?v=${Date.now()}`;
+      const row = await env.DB.prepare("SELECT id,data_json FROM cms_entries WHERE module_key='profile' AND slug='hemanta-malik'").first();
+      if (row) {
+        const data = parseJson(row.data_json); data.photoUrl = photoUrl;
+        await env.DB.prepare("UPDATE cms_entries SET data_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(JSON.stringify(data), row.id).run();
+      }
+      return json({ url: photoUrl, message: "Profile photo uploaded." }, 201);
+    }
+
+    if (path === "/api/v1/admin/profile/photo" && method === "DELETE") {
+      if (!env.PROFILE_BUCKET) return json({ message: "Profile photo storage is not configured." }, 503);
+      await env.PROFILE_BUCKET.delete("profile/hemanta-profile");
+      const row = await env.DB.prepare("SELECT id,data_json FROM cms_entries WHERE module_key='profile' AND slug='hemanta-malik'").first();
+      if (row) {
+        const data = parseJson(row.data_json); data.photoUrl = "/hemanta-portrait.webp";
+        await env.DB.prepare("UPDATE cms_entries SET data_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(JSON.stringify(data), row.id).run();
+      }
+      return json({ message: "Uploaded profile photo removed." });
+    }
 
     if (method === "GET" && path === "/api/v1/admin/me") {
       return json({ username: env.OWNER_USERNAME, role: "OWNER" });

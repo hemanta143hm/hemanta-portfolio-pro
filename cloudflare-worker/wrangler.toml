@@ -11,3 +11,4 @@ binding = "DB"
 database_name = "hemanta-portfolio-db"
 database_id = "1bace452-8cf2-4688-b410-b9b8516fcf23"
 migrations_dir = "migrations"
+
