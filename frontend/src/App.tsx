@@ -115,7 +115,10 @@ function TiltProjectCard({project}:{project:Project}){
  return <article ref={cardRef} className="project-card project-card-3d" onPointerMove={move} onPointerLeave={reset}>
   <div className="project-card-shine" aria-hidden="true"/><div className="project-top"><span>{project.category}</span><ArrowUpRight/></div>
   <h3>{project.title}</h3><p>{project.summary}</p><div className="tags">{(project.technologies||[]).map(t=><span key={t}>{t}</span>)}</div>
-  <div className="project-links">{project.githubUrl&&<a href={project.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>}{project.liveUrl&&<a href={project.liveUrl} target="_blank" rel="noreferrer">Live site ↗</a>}</div>
+  <div className="project-links">
+   {project.githubUrl&&<a href={project.githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+   {project.liveUrl&&<a href={project.liveUrl} target="_self" rel="noopener noreferrer" aria-label={`Open ${project.title} live website`} onClick={(event)=>{event.stopPropagation();window.location.assign(project.liveUrl!);}}>Live site ↗</a>}
+  </div>
  </article>;
 }
 
