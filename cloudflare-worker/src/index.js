@@ -109,15 +109,21 @@ async function handle(request, env) {
   const method = request.method.toUpperCase();
 
   if (method === "GET" && path === "/api/v1/profile/photo") {
-    if (!env.PROFILE_BUCKET) return json({ message: "Profile photo storage is not configured." }, 503);
-    const object = await env.PROFILE_BUCKET.get("profile/hemanta-profile");
-    if (!object) return json({ message: "No uploaded profile photo." }, 404);
-    const headers = new Headers();
-    object.writeHttpMetadata(headers);
-    headers.set("etag", object.httpEtag);
-    headers.set("Cache-Control", "public, max-age=300");
-    headers.set("X-Content-Type-Options", "nosniff");
-    return new Response(object.body, { headers });
+    const asset = await env.DB.prepare("SELECT mime_type,file_data FROM media_assets WHERE asset_key='profile/hemanta-profile'").first();
+    if (!asset) return json({ message: "No uploaded profile photo." }, 404);
+    return new Response(asset.file_data, { headers: { "Content-Type": asset.mime_type, "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } });
+  }
+
+  const publicMediaMatch = path.match(/^\/api\/v1\/media\/(\d+)$/);
+  if (method === "GET" && publicMediaMatch) {
+    const asset = await env.DB.prepare("SELECT file_name,mime_type,file_data,visibility FROM media_assets WHERE id=?")
+      .bind(Number(publicMediaMatch[1])).first();
+    if (!asset || asset.visibility !== "public") return json({ message: "Media not found." }, 404);
+    return new Response(asset.file_data, { headers: {
+      "Content-Type": asset.mime_type,
+      "Content-Disposition": `inline; filename="${String(asset.file_name).replace(/[\"\r\n]/g, "")}"`,
+      "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"
+    }});
   }
 
   if (method === "GET" && path === "/api/v1/health") {
@@ -176,6 +182,46 @@ async function handle(request, env) {
     return json({ status: "received", message: "Thank you. Your message has been saved." }, 201);
   }
 
+  if (method === "POST" && path === "/api/v1/project-requests") {
+    const length = Number(request.headers.get("Content-Length") || 0);
+    if (length > 1_700_000) return json({ message: "Request with attachment must be under 1.7 MB." }, 413);
+    let form;
+    try { form = await request.formData(); } catch { return json({ message: "Invalid project request." }, 400); }
+    const name = safeText(form.get("name"), 100);
+    const email = safeText(form.get("email"), 180);
+    const phone = safeText(form.get("phone"), 40);
+    const projectType = safeText(form.get("projectType"), 100);
+    const title = safeText(form.get("projectTitle"), 180);
+    const description = safeText(form.get("description"), 3000);
+    const budget = safeText(form.get("budget"), 80);
+    const deadline = safeText(form.get("deadline"), 100);
+    const referenceUrl = safeText(form.get("referenceUrl"), 500);
+    if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !projectType || !description ||
+        [name, projectType, title, description].some(v => v.includes("<") || v.includes(">"))) {
+      return json({ message: "Please provide valid project request details." }, 400);
+    }
+    let attachmentId = null;
+    const attachment = form.get("attachment");
+    if (attachment && typeof attachment.arrayBuffer === "function" && attachment.size > 0) {
+      if (attachment.size > 1_200_000) return json({ message: "Attachment must be 1.2 MB or smaller." }, 413);
+      const allowed = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+      if (!allowed.includes(attachment.type)) return json({ message: "Only PDF, JPG, PNG or WebP attachments are allowed." }, 415);
+      const bytes = new Uint8Array(await attachment.arrayBuffer());
+      const sig = bytes.slice(0, 12);
+      const valid = (attachment.type === "application/pdf" && String.fromCharCode(...sig.slice(0,4)) === "%PDF") ||
+        (attachment.type === "image/jpeg" && sig[0] === 0xff && sig[1] === 0xd8 && sig[2] === 0xff) ||
+        (attachment.type === "image/png" && sig[0] === 0x89 && sig[1] === 0x50 && sig[2] === 0x4e && sig[3] === 0x47) ||
+        (attachment.type === "image/webp" && String.fromCharCode(...sig.slice(0,4)) === "RIFF" && String.fromCharCode(...sig.slice(8,12)) === "WEBP");
+      if (!valid) return json({ message: "Attachment content does not match its file type." }, 415);
+      const asset = await env.DB.prepare("INSERT INTO media_assets(asset_key,file_name,mime_type,file_size,file_data,visibility) VALUES(?,?,?,?,?,'private')")
+        .bind(`project-request/${crypto.randomUUID()}`, safeText(attachment.name,180) || "attachment", attachment.type, attachment.size, bytes).run();
+      attachmentId = asset.meta.last_row_id;
+    }
+    const result = await env.DB.prepare("INSERT INTO project_requests(name,email,phone,project_type,project_title,description,budget,deadline,reference_url,attachment_id) VALUES(?,?,?,?,?,?,?,?,?,?)")
+      .bind(name,email,phone,projectType,title,description,budget,deadline,referenceUrl,attachmentId).run();
+    return json({ status: "received", id: result.meta.last_row_id, message: "Project request received." }, 201);
+  }
+
   if (method === "POST" && path === "/api/v1/analytics/events") {
     let body;
     try { body = await readBody(request); } catch { return json({ message: "Invalid JSON" }, 400); }
@@ -193,42 +239,34 @@ async function handle(request, env) {
     if (!(await isOwner(request, env))) return json({ message: "Owner authentication required." }, 401, { "WWW-Authenticate": 'Basic realm="Hemanta Owner"' });
 
     if (path === "/api/v1/admin/profile/photo" && method === "POST") {
-      if (!env.PROFILE_BUCKET) return json({ message: "Create the hemanta-profile-media R2 bucket and configure PROFILE_BUCKET first." }, 503);
       const length = Number(request.headers.get("Content-Length") || 0);
-      if (length > 5_300_000) return json({ message: "Image must be 5 MB or smaller." }, 413);
+      if (length > 1_600_000) return json({ message: "Image must be 1.5 MB or smaller for D1 storage." }, 413);
       let form;
       try { form = await request.formData(); } catch { return json({ message: "Invalid image upload." }, 400); }
       const file = form.get("photo");
       if (!file || typeof file.arrayBuffer !== "function") return json({ message: "Choose a profile photo." }, 400);
-      if (file.size > 5 * 1024 * 1024) return json({ message: "Image must be 5 MB or smaller." }, 413);
-      const types = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-      const extension = types[file.type];
-      if (!extension) return json({ message: "Only JPG, PNG and WebP images are allowed." }, 415);
-      const bytes = await file.arrayBuffer();
-      const signature = new Uint8Array(bytes.slice(0, 12));
-      const valid = (file.type === "image/jpeg" && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff) ||
-        (file.type === "image/png" && signature[0] === 0x89 && signature[1] === 0x50 && signature[2] === 0x4e && signature[3] === 0x47 && signature[4] === 0x0d && signature[5] === 0x0a && signature[6] === 0x1a && signature[7] === 0x0a) ||
-        (file.type === "image/webp" && String.fromCharCode(...signature.slice(0, 4)) === "RIFF" && String.fromCharCode(...signature.slice(8, 12)) === "WEBP");
+      if (file.size > 1_500_000) return json({ message: "Image must be 1.5 MB or smaller for D1 storage." }, 413);
+      const allowed = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowed.includes(file.type)) return json({ message: "Only JPG, PNG and WebP images are allowed." }, 415);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const sig = bytes.slice(0, 12);
+      const valid = (file.type === "image/jpeg" && sig[0] === 0xff && sig[1] === 0xd8 && sig[2] === 0xff) ||
+        (file.type === "image/png" && sig[0] === 0x89 && sig[1] === 0x50 && sig[2] === 0x4e && sig[3] === 0x47 && sig[4] === 0x0d && sig[5] === 0x0a && sig[6] === 0x1a && sig[7] === 0x0a) ||
+        (file.type === "image/webp" && String.fromCharCode(...sig.slice(0, 4)) === "RIFF" && String.fromCharCode(...sig.slice(8, 12)) === "WEBP");
       if (!valid) return json({ message: "The file content does not match its image type." }, 415);
-      await env.PROFILE_BUCKET.put("profile/hemanta-profile", bytes, { httpMetadata: { contentType: file.type, cacheControl: "public, max-age=300" } });
+      await env.DB.prepare("INSERT INTO media_assets(asset_key,file_name,mime_type,file_size,file_data,visibility) VALUES('profile/hemanta-profile',?,?,?,?, 'public') ON CONFLICT(asset_key) DO UPDATE SET file_name=excluded.file_name,mime_type=excluded.mime_type,file_size=excluded.file_size,file_data=excluded.file_data,uploaded_at=CURRENT_TIMESTAMP")
+        .bind(safeText(file.name, 180) || "profile-photo", file.type, file.size, bytes).run();
       const photoUrl = `${url.origin}/api/v1/profile/photo?v=${Date.now()}`;
       const row = await env.DB.prepare("SELECT id,data_json FROM cms_entries WHERE module_key='profile' AND slug='hemanta-malik'").first();
-      if (row) {
-        const data = parseJson(row.data_json); data.photoUrl = photoUrl;
-        await env.DB.prepare("UPDATE cms_entries SET data_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(JSON.stringify(data), row.id).run();
-      }
-      return json({ url: photoUrl, message: "Profile photo uploaded." }, 201);
+      if (row) { const data = parseJson(row.data_json); data.photoUrl = photoUrl; await env.DB.prepare("UPDATE cms_entries SET data_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(JSON.stringify(data), row.id).run(); }
+      return json({ url: photoUrl, message: "Profile photo saved in D1." }, 201);
     }
 
     if (path === "/api/v1/admin/profile/photo" && method === "DELETE") {
-      if (!env.PROFILE_BUCKET) return json({ message: "Profile photo storage is not configured." }, 503);
-      await env.PROFILE_BUCKET.delete("profile/hemanta-profile");
+      await env.DB.prepare("DELETE FROM media_assets WHERE asset_key='profile/hemanta-profile'").run();
       const row = await env.DB.prepare("SELECT id,data_json FROM cms_entries WHERE module_key='profile' AND slug='hemanta-malik'").first();
-      if (row) {
-        const data = parseJson(row.data_json); data.photoUrl = "/hemanta-portrait.webp";
-        await env.DB.prepare("UPDATE cms_entries SET data_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(JSON.stringify(data), row.id).run();
-      }
-      return json({ message: "Uploaded profile photo removed." });
+      if (row) { const data = parseJson(row.data_json); data.photoUrl = "/hemanta-portrait.webp"; await env.DB.prepare("UPDATE cms_entries SET data_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(JSON.stringify(data), row.id).run(); }
+      return json({ message: "Uploaded profile photo removed from D1." });
     }
 
     if (method === "GET" && path === "/api/v1/admin/me") {
@@ -238,6 +276,64 @@ async function handle(request, env) {
     if (method === "GET" && path === "/api/v1/admin/contact") {
       const result = await env.DB.prepare("SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 500").all();
       return json(result.results || []);
+    }
+
+    if (method === "GET" && path === "/api/v1/admin/project-requests") {
+      const result = await env.DB.prepare("SELECT * FROM project_requests ORDER BY created_at DESC LIMIT 300").all();
+      return json(result.results || []);
+    }
+
+    const requestMatch = path.match(/^\/api\/v1\/admin\/project-requests\/(\d+)$/);
+    if (requestMatch && method === "PUT") {
+      let body; try { body = await readBody(request); } catch { return json({ message: "Invalid JSON." }, 400); }
+      const status = safeText(body.status, 40).toUpperCase();
+      const allowedStatuses = ["NEW","REVIEWING","QUOTATION_SENT","ACCEPTED","IN_PROGRESS","COMPLETED","REJECTED"];
+      if (!allowedStatuses.includes(status)) return json({ message: "Invalid request status." }, 400);
+      const result = await env.DB.prepare("UPDATE project_requests SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+        .bind(status, Number(requestMatch[1])).run();
+      if (!result.meta.changes) return json({ message: "Request not found." }, 404);
+      return json({ status });
+    }
+
+    const attachmentMatch = path.match(/^\/api\/v1\/admin\/project-requests\/(\d+)\/attachment$/);
+    if (attachmentMatch && method === "GET") {
+      const asset = await env.DB.prepare("SELECT m.file_name,m.mime_type,m.file_data FROM project_requests p JOIN media_assets m ON m.id=p.attachment_id WHERE p.id=?")
+        .bind(Number(attachmentMatch[1])).first();
+      if (!asset) return json({ message: "Attachment not found." }, 404);
+      return new Response(asset.file_data, { headers: { "Content-Type": asset.mime_type, "Content-Disposition": `attachment; filename="${String(asset.file_name).replace(/[\"\r\n]/g, "")}"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+    }
+
+    if (method === "GET" && path === "/api/v1/admin/media") {
+      const result = await env.DB.prepare("SELECT id,file_name,mime_type,file_size,visibility,uploaded_at FROM media_assets ORDER BY uploaded_at DESC LIMIT 300").all();
+      return json(result.results || []);
+    }
+
+    if (method === "POST" && path === "/api/v1/admin/media") {
+      const length = Number(request.headers.get("Content-Length") || 0);
+      if (length > 1_300_000) return json({ message: "File must be 1.2 MB or smaller." }, 413);
+      let form; try { form = await request.formData(); } catch { return json({ message: "Invalid upload." }, 400); }
+      const file = form.get("file");
+      if (!file || typeof file.arrayBuffer !== "function" || !file.size) return json({ message: "Choose a file." }, 400);
+      if (file.size > 1_200_000) return json({ message: "File must be 1.2 MB or smaller for D1." }, 413);
+      const allowed = ["application/pdf","image/jpeg","image/png","image/webp"];
+      if (!allowed.includes(file.type)) return json({ message: "Only PDF, JPG, PNG and WebP are allowed." }, 415);
+      const bytes = new Uint8Array(await file.arrayBuffer()); const sig = bytes.slice(0,12);
+      const valid = (file.type === "application/pdf" && String.fromCharCode(...sig.slice(0,4)) === "%PDF") ||
+        (file.type === "image/jpeg" && sig[0] === 0xff && sig[1] === 0xd8 && sig[2] === 0xff) ||
+        (file.type === "image/png" && sig[0] === 0x89 && sig[1] === 0x50 && sig[2] === 0x4e && sig[3] === 0x47) ||
+        (file.type === "image/webp" && String.fromCharCode(...sig.slice(0,4)) === "RIFF" && String.fromCharCode(...sig.slice(8,12)) === "WEBP");
+      if (!valid) return json({ message: "File content does not match its MIME type." }, 415);
+      const visibility = form.get("visibility") === "private" ? "private" : "public";
+      const result = await env.DB.prepare("INSERT INTO media_assets(asset_key,file_name,mime_type,file_size,file_data,visibility) VALUES(?,?,?,?,?,?)")
+        .bind(`library/${crypto.randomUUID()}`, safeText(file.name,180) || "upload", file.type, file.size, bytes, visibility).run();
+      return json({ id: result.meta.last_row_id, fileName: safeText(file.name,180), mimeType: file.type, fileSize: file.size, visibility, url: visibility === "public" ? `${url.origin}/api/v1/media/${result.meta.last_row_id}` : "" }, 201);
+    }
+
+    const mediaDeleteMatch = path.match(/^\/api\/v1\/admin\/media\/(\d+)$/);
+    if (mediaDeleteMatch && method === "DELETE") {
+      const result = await env.DB.prepare("DELETE FROM media_assets WHERE id=? AND asset_key LIKE 'library/%'").bind(Number(mediaDeleteMatch[1])).run();
+      if (!result.meta.changes) return json({ message: "Media item not found." }, 404);
+      return new Response(null, { status: 204 });
     }
 
     if (method === "GET" && path === "/api/v1/admin/analytics/summary") {
