@@ -216,3 +216,19 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .hero-visual .globe-halo{background:none!important;box-shadow:none!important;border-color:transparent!important;filter:none!important;}
 .hero-visual .globe-halo .globe-grid{opacity:.20!important;}
 @media(max-width:760px){.hero-visual .globe-halo{background:none!important;box-shadow:none!important;border-color:transparent!important;opacity:1!important;}}
+
+/* Mobile navigation + owner workspace usability patch */
+@media(max-width:760px){
+  .nav{position:sticky;top:0;z-index:1000;}
+  .navlinks.show{position:fixed!important;top:64px!important;left:12px!important;right:12px!important;bottom:auto!important;z-index:1001!important;display:flex!important;max-height:calc(100dvh - 78px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;background:rgba(5,10,23,.98)!important;backdrop-filter:blur(24px)!important;border:1px solid #50cfff55!important;box-shadow:0 20px 60px #000b!important;padding:20px!important;gap:16px!important;}
+  .navlinks.show a{display:flex!important;align-items:center;min-height:44px!important;padding:10px 12px!important;border-radius:10px!important;background:#111a2b!important;position:relative!important;z-index:2!important;}
+  .navlinks.show a.nav-cta{justify-content:center!important;}
+  .nav:has(.navlinks.show)::after{content:'';position:fixed;inset:64px 0 0;z-index:999;background:rgba(0,0,0,.58);pointer-events:auto;}
+  .navlinks.show{z-index:1001!important;}
+  .admin-layout{grid-template-columns:minmax(0,1fr)!important;}
+  .admin-sidebar{max-height:42vh!important;overflow-y:auto!important;overscroll-behavior:contain!important;position:relative!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .admin-content{min-width:0!important;padding:16px!important;}
+  .admin-top{padding:0 12px!important;gap:8px!important;}
+  .footer{padding:24px 0 40px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:16px!important;}
+  .footer a{display:inline-flex!important;min-height:44px!important;align-items:center!important;padding:8px 0!important;}
+}
