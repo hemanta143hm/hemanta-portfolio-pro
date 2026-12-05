@@ -344,3 +344,38 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .drive-preview{display:block;width:100%;height:340px;margin-top:14px;border:1px solid rgba(120,140,170,.28);border-radius:14px;background:#0b1020}
 .resume-drive-preview{height:520px}
 @media(max-width:640px){.drive-preview{height:280px}.resume-drive-preview{height:390px}}
+
+/* MOBILE PROJECT LINKS: reliable Android touch handling */
+@media (hover:none), (pointer:coarse) {
+  .projects-v2 .project-card-3d {
+    transform: none !important;
+    transform-style: flat !important;
+    perspective: none !important;
+    will-change: auto !important;
+  }
+
+  .projects-v2 .project-card-3d .project-top,
+  .projects-v2 .project-card-3d h3,
+  .projects-v2 .project-card-3d p,
+  .projects-v2 .project-card-3d .tags,
+  .projects-v2 .project-card-3d .project-links {
+    transform: none !important;
+  }
+
+  .projects-v2 .project-card-3d .project-links {
+    position: relative !important;
+    z-index: 20 !important;
+    pointer-events: auto !important;
+  }
+
+  .projects-v2 .project-card-3d .project-links a {
+    position: relative !important;
+    z-index: 21 !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+
+  .projects-v2 .project-card-shine {
+    display: none !important;
+  }
+}
