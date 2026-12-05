@@ -10,7 +10,9 @@
     "db:apply:local": "wrangler d1 execute hemanta-portfolio-db --local --file=./migrations/0001_initial.sql",
     "db:apply:remote": "wrangler d1 execute hemanta-portfolio-db --remote --file=./migrations/0001_initial.sql",
     "db:seed:remote": "wrangler d1 execute hemanta-portfolio-db --remote --file=./migrations/0002_seed_portfolio.sql",
-    "db:backup": "wrangler d1 export hemanta-portfolio-db --remote --output=./backups/d1-latest.sql"
+    "db:backup": "wrangler d1 export hemanta-portfolio-db --remote --output=./backups/d1-latest.sql",
+    "db:migrations:local": "wrangler d1 migrations apply hemanta-portfolio-db --local",
+    "db:migrations:remote": "wrangler d1 migrations apply hemanta-portfolio-db --remote"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

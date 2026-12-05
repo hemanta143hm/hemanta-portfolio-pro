@@ -46,3 +46,9 @@ If the bucket already exists, skip the create command. If Wrangler asks to authe
 5. Skills, education, experience, projects, certificates, achievements and blog remain in their respective CMS modules; use New / Edit / Delete and Published checkbox.
 
 Certificate/achievement/blog examples are intentionally draft or clearly labelled demo content. Replace them with genuine details before publishing. No fake certificate or job claim is added.
+
+## 2026-11-26 — Fixed holographic portrait background redesign
+- Added a fixed portrait backdrop layer with halo/grid/wave/vignette effects.
+- The backdrop remains stationary while the site content scrolls.
+- Existing Worker, D1 schema/data, API configuration and admin content are intentionally preserved.
+- Frontend build should be verified after a clean `npm ci` on the target environment.

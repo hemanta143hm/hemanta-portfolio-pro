@@ -90,7 +90,15 @@ npm run dev
 
 Browser: `http://127.0.0.1:5173`
 
-## 8. Independent backup
+## 8. HM AI Assistant (Workers AI)
+
+`wrangler.toml` mein `[ai] binding = "AI"` add hai. Cloudflare Worker ke server-side endpoint se `@cf/google/gemma-4-26b-a4b-it` model call hota hai; browser mein koi AI API key nahi rakhi jaati. Koi D1 migration zaroori nahi.
+
+Free plan par Workers AI ka published allowance 10,000 Neurons/day hai (account usage shared; unlimited nahi). Limit cross hone par Free plan par AI request fail ho sakti hai. Usage Cloudflare dashboard mein check karo. Details: `../docs/AI-ASSISTANT.md`.
+
+Deploy karne se pehle files review karo; phir `cloudflare-worker/` mein `npx wrangler deploy` chalao. Ye live Worker update karega, isliye bina permission production deploy mat karo.
+
+## 9. Independent backup
 
 Manual export:
 
@@ -120,3 +128,8 @@ D1 Time Travel 7-day recovery ko independent backup mat samjho. Weekly GitHub ex
 - File upload/S3, WebSocket live chat, email notifications, full analytics UI, 2FA/session cookies and automated restore are not implemented in this Cloudflare Worker package.
 - Worker Basic Auth is sent only over HTTPS in production. Keep owner password strong, use exact CORS origin, keep the GitHub repository private, and configure Cloudflare rate limiting / Turnstile for public contact endpoint before broad public launch.
 - This is a deployable foundation, not a claim of audited production security or 100% uptime.
+
+
+## V3 content correction migration
+
+`migrations/0006_truthful_profile_and_project_status.sql` is an additive content correction for legacy seed records. Back up the live D1 database first, verify the migration on a test database, then apply it once using Wrangler migrations or the documented SQL execution workflow. It does not drop tables or delete existing records.

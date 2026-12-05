@@ -30,3 +30,6 @@ Backups contain contact messages and other personal information. Never use a pub
 
 ## Before production
 Configure rate limiting/Turnstile, review CORS, use strong owner credentials, verify HTTPS, test public and admin endpoints, run a backup and restore test, and confirm provider limits. 100% uptime is not guaranteed by any free hosting plan.
+
+## V3 source update
+See `V3-UPDATE-REPORT.md` for the source changes and verification limits. Before production, export D1, test-restore to a separate database, and apply the new additive migration `0006_truthful_profile_and_project_status.sql` to the test database first. Do not re-run legacy seed migrations.

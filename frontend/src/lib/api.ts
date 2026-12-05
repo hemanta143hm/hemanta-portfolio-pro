@@ -30,6 +30,7 @@ export type Project = {
   githubUrl?: string;
   liveUrl?: string;
   featured: boolean;
+  status?: string;
 };
 
 function getArray<T>(data: unknown): T[] {
@@ -66,23 +67,15 @@ export async function sendContact(payload: {
   return api.post('/contact', payload);
 }
 
+// Owner credentials are kept in memory only. A page refresh requires a fresh login.
 export function setAdminCredentials(username: string, password: string) {
   api.defaults.auth = { username, password };
-  sessionStorage.setItem('hm_admin_user', username);
-  sessionStorage.setItem('hm_admin_pass', password);
 }
 
 export function clearAdminCredentials() {
   delete api.defaults.auth;
-  sessionStorage.removeItem('hm_admin_user');
-  sessionStorage.removeItem('hm_admin_pass');
 }
 
 export function restoreAdminCredentials() {
-  const u = sessionStorage.getItem('hm_admin_user');
-  const p = sessionStorage.getItem('hm_admin_pass');
-
-  if (u && p) api.defaults.auth = { username: u, password: p };
-
-  return !!(u && p);
+  return Boolean(api.defaults.auth);
 }
