@@ -225,6 +225,9 @@ INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key",
 INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(137,'page_view','/','','385bea28-b6a0-4e5b-8820-de91d090462d','2026-12-12 15:15:57');
 INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(138,'page_view','/projects/kist-digital-college-portal','','385bea28-b6a0-4e5b-8820-de91d090462d','2026-12-12 15:17:33');
 INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(139,'page_view','/','','f4032085-08a6-4966-ba00-b99958edbfb6','2026-12-13 10:23:31');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(140,'page_view','/','','9ac0998b-253d-406c-8be7-8dbb84d7608b','2026-12-15 04:52:28');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(141,'page_view','/games','','7d8a3f45-8eea-4621-a36f-db97d2e6d7b5','2026-12-15 05:47:29');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(142,'page_view','/','','0fe1d026-816b-4d01-b370-67bbdc08c1e8','2026-12-15 07:16:13');
 CREATE TABLE media_assets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   asset_key TEXT NOT NULL UNIQUE,
@@ -323,10 +326,13 @@ INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES
 INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('13eab613-cff2-46f6-8b3e-4f3ca9f0c40e','2026-12-12 03:13:40');
 INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('385bea28-b6a0-4e5b-8820-de91d090462d','2026-12-12 15:15:58');
 INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('f4032085-08a6-4966-ba00-b99958edbfb6','2026-12-13 10:23:32');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('9ac0998b-253d-406c-8be7-8dbb84d7608b','2026-12-15 04:52:28');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('7d8a3f45-8eea-4621-a36f-db97d2e6d7b5','2026-12-15 05:47:29');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('0fe1d026-816b-4d01-b370-67bbdc08c1e8','2026-12-15 07:16:13');
 DELETE FROM sqlite_sequence;
 INSERT INTO "sqlite_sequence" ("name","seq") VALUES('d1_migrations',7);
 INSERT INTO "sqlite_sequence" ("name","seq") VALUES('cms_entries',33);
-INSERT INTO "sqlite_sequence" ("name","seq") VALUES('visitor_events',139);
+INSERT INTO "sqlite_sequence" ("name","seq") VALUES('visitor_events',142);
 INSERT INTO "sqlite_sequence" ("name","seq") VALUES('contact_messages',4);
 INSERT INTO "sqlite_sequence" ("name","seq") VALUES('media_assets',6);
 INSERT INTO "sqlite_sequence" ("name","seq") VALUES('project_requests',2);
