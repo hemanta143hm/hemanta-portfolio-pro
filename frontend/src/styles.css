@@ -379,3 +379,97 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     display: none !important;
   }
 }
+
+/* HM AI Floating Chat Widget */
+.assistant-widget {
+  position: fixed;
+  top: 90px;
+  right: 22px;
+  z-index: 9999;
+  font-family: inherit;
+}
+
+.assistant-launcher {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px;
+  border: 1px solid #22d3ee77;
+  border-radius: 30px;
+  background: #0b1b30;
+  color: #e0faff;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 8px 30px #0007, 0 0 18px #22d3ee22;
+}
+
+.assistant-launcher-icon {
+  display: grid;
+  place-items: center;
+  color: #67e8f9;
+}
+
+.assistant-launcher i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.assistant-widget-window {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  width: min(390px, calc(100vw - 28px));
+  max-height: min(580px, calc(100dvh - 165px));
+  overflow: hidden;
+  border: 1px solid #43d9f066;
+  border-radius: 18px;
+  box-shadow: 0 20px 65px #000b;
+}
+
+.assistant-widget-window .assistant-panel {
+  width: 100%;
+  max-width: none;
+  border: 0;
+  border-radius: 18px;
+}
+
+.assistant-widget-window .assistant-messages {
+  min-height: 150px;
+  max-height: 310px;
+}
+
+.assistant-close {
+  display: grid;
+  place-items: center;
+  margin-left: 8px;
+  padding: 7px;
+  border: 1px solid #5b8bb544;
+  border-radius: 9px;
+  color: #dce9fb;
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .assistant-widget {
+    top: 78px;
+    right: 10px;
+  }
+
+  .assistant-launcher {
+    padding: 10px 13px;
+    font-size: 12px;
+  }
+
+  .assistant-widget-window {
+    width: min(360px, calc(100vw - 20px));
+    max-height: calc(100dvh - 145px);
+  }
+
+  .assistant-widget-window .assistant-messages {
+    max-height: 260px;
+  }
+}

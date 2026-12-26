@@ -75,30 +75,67 @@ function ResumeCenter(){const [items,setItems]=useState<CmsItem[]>([]);useEffect
 type AssistantMessage = { role: 'user' | 'assistant'; content: string };
 function Assistant(){
  const [q,setQ]=useState('');
+ const [open,setOpen]=useState(false);
  const [messages,setMessages]=useState<AssistantMessage[]>([{role:'assistant',content:"Hi! I'm HM AI. Ask me about Hemanta's projects, current skills, education or beginner-level programming topics."}]);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
+
+ useEffect(()=>{
+  if(!open)return;
+  const closeOnEscape=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false);};
+  window.addEventListener('keydown',closeOnEscape);
+  return ()=>window.removeEventListener('keydown',closeOnEscape);
+ },[open]);
+
  async function ask(question=q){
   const clean=question.trim();if(!clean||busy)return;
-  setMessages(prev=>[...prev,{role:'user',content:clean}]);setQ('');setError('');setBusy(true);
-  try{const r=await api.post('/assistant/ask',{question:clean});setMessages(prev=>[...prev,{role:'assistant',content:String(r.data?.answer||'I could not create an answer. Please try again.')}]);}
-  catch(e:any){setError(e?.response?.data?.message||'AI is temporarily unavailable. Please try again later.');}
-  finally{setBusy(false);}
+  setMessages(prev=>[...prev,{role:'user',content:clean}]);
+  setQ('');setError('');setBusy(true);
+  try{
+   const r=await api.post('/assistant/ask',{question:clean});
+   setMessages(prev=>[...prev,{role:'assistant',content:String(r.data?.answer||'I could not create an answer. Please try again.')}]);
+  }catch(e:any){
+   setError(e?.response?.data?.message||'AI is temporarily unavailable. Please try again later.');
+  }finally{setBusy(false);}
  }
+
  function submit(e:React.FormEvent){e.preventDefault();void ask();}
- return <section className="section wrap assistant-section" id="ai-assistant">
-  <div className="section-label">AI PORTFOLIO ASSISTANT / FREE-TIER AI</div>
-  <h2 className="section-title">Talk with <span>HM AI.</span></h2>
-  <p className="section-intro">Ask about my projects, education and current skills, or get help with beginner programming questions.</p>
-  <div className="assistant-panel">
-   <div className="assistant-head"><span className="assistant-avatar"><Bot size={21}/></span><div><b>HM AI Assistant</b><small><i/> Cloud AI · No login required</small></div><span className="assistant-powered"><Sparkles size={14}/> AI</span></div>
-   <div className="assistant-messages" aria-live="polite">{messages.map((m,i)=><div className={`assistant-message ${m.role}`} key={`${m.role}-${i}`}><span className="assistant-message-icon">{m.role==='assistant'?<Bot size={15}/>:<span>YOU</span>}</span><p>{m.content}</p></div>)}{busy&&<div className="assistant-message assistant"><span className="assistant-message-icon"><Bot size={15}/></span><p className="assistant-typing">Thinking<span>.</span><span>.</span><span>.</span></p></div>}</div>
-   {error&&<p className="assistant-error" role="alert">{error}</p>}
-   <div className="assistant-suggestions"><button type="button" onClick={()=>void ask('Tell me about my completed projects.')}>My projects</button><button type="button" onClick={()=>void ask('What are my current skills?')}>My skills</button><button type="button" onClick={()=>void ask('Explain Java OOP in simple words.')}>Learn Java OOP</button></div>
-   <form className="assistant-input-row" onSubmit={submit}><input value={q} onChange={e=>setQ(e.target.value)} required maxLength={1200} placeholder="Ask HM AI something…" aria-label="Ask HM AI a question"/><button className="button primary" disabled={busy||!q.trim()} aria-label="Send question"><Send size={17}/><span>Send</span></button></form>
-   <p className="assistant-footnote">AI answers can be imperfect. Portfolio facts are limited to verified information. Free usage has a daily limit.</p>
-  </div>
- </section>
+
+ return <div className="assistant-widget">
+  <button type="button" className="assistant-launcher" onClick={()=>setOpen(v=>!v)} aria-expanded={open} aria-label={open?'Close HM AI':'Open HM AI'}>
+   <span className="assistant-launcher-icon"><Bot size={20}/></span>
+   <span>HM AI Assistant</span>
+   <i/>
+  </button>
+  {open&&<section className="assistant-widget-window" role="dialog" aria-label="HM AI Assistant">
+   <div className="assistant-panel">
+    <div className="assistant-head">
+     <span className="assistant-avatar"><Bot size={21}/></span>
+     <div><b>HM AI Assistant</b><small><i/> Cloud AI · No login required</small></div>
+     <span className="assistant-powered"><Sparkles size={14}/> AI</span>
+     <button type="button" className="assistant-close" onClick={()=>setOpen(false)} aria-label="Close chat"><X size={17}/></button>
+    </div>
+    <div className="assistant-messages" aria-live="polite">
+     {messages.map((m,i)=><div className={`assistant-message ${m.role}`} key={`${m.role}-${i}`}>
+      <span className="assistant-message-icon">{m.role==='assistant'?<Bot size={15}/>:<span>YOU</span>}</span>
+      <p>{m.content}</p>
+     </div>)}
+     {busy&&<div className="assistant-message assistant"><span className="assistant-message-icon"><Bot size={15}/></span><p className="assistant-typing">Thinking<span>.</span><span>.</span><span>.</span></p></div>}
+    </div>
+    {error&&<p className="assistant-error" role="alert">{error}</p>}
+    <div className="assistant-suggestions">
+     <button type="button" onClick={()=>void ask('Tell me about my completed projects.')}>My projects</button>
+     <button type="button" onClick={()=>void ask('What are my current skills?')}>My skills</button>
+     <button type="button" onClick={()=>void ask('Explain Java OOP in simple words.')}>Learn Java OOP</button>
+    </div>
+    <form className="assistant-input-row" onSubmit={submit}>
+     <input value={q} onChange={e=>setQ(e.target.value)} required maxLength={1200} placeholder="Ask HM AI something…" aria-label="Ask HM AI a question"/>
+     <button className="button primary" disabled={busy||!q.trim()} aria-label="Send question"><Send size={17}/><span>Send</span></button>
+    </form>
+    <p className="assistant-footnote">AI answers can be imperfect. Portfolio facts are limited to verified information. Free usage has a daily limit.</p>
+   </div>
+  </section>}
+ </div>;
 }
 
 
