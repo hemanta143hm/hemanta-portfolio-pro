@@ -228,6 +228,22 @@ INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key",
 INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(140,'page_view','/','','9ac0998b-253d-406c-8be7-8dbb84d7608b','2026-12-15 04:52:28');
 INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(141,'page_view','/games','','7d8a3f45-8eea-4621-a36f-db97d2e6d7b5','2026-12-15 05:47:29');
 INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(142,'page_view','/','','0fe1d026-816b-4d01-b370-67bbdc08c1e8','2026-12-15 07:16:13');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(143,'page_view','/','','c6993ca1-30bf-48a9-aacf-bc247edc6c84','2026-12-24 02:42:11');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(144,'page_view','/','','2b99b923-1c3e-46a0-9632-a729212b9e9e','2026-12-24 04:37:32');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(145,'page_view','/','','f2fecfad-7adc-404d-aefc-250ced736bce','2026-12-24 04:37:41');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(146,'page_view','/','','61d2c808-ed46-42ca-bdcf-8cf1f072cee5','2026-12-25 02:33:15');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(147,'page_view','/','','61d2c808-ed46-42ca-bdcf-8cf1f072cee5','2026-12-25 02:34:53');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(148,'page_view','/','','31d47b64-2aa6-4011-a1b1-d4cdb9e6fbfd','2026-12-26 04:56:05');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(149,'page_view','/','','0922b89e-70e0-48e0-a266-e20c0977db27','2026-12-26 05:20:03');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(150,'page_view','/','','459b2a41-a540-42a8-880f-e76df5740a8f','2026-12-26 05:29:05');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(151,'page_view','/','','da437dd6-203e-426d-835c-804b333a2f0b','2026-12-26 05:42:48');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(152,'page_view','/','','ccbb3ca7-a507-4243-b32c-0b263e04b25d','2026-12-26 05:59:17');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(153,'page_view','/','','ccbb3ca7-a507-4243-b32c-0b263e04b25d','2026-12-26 06:00:09');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(154,'page_view','/','','4d4a0c2c-4074-457d-8271-a6f7ae5a5fab','2026-12-26 06:10:24');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(155,'page_view','/','','4d4a0c2c-4074-457d-8271-a6f7ae5a5fab','2026-12-26 06:10:36');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(156,'page_view','/','','82e09013-c5ee-4a2a-af16-9033164623d1','2026-12-26 06:18:59');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(157,'page_view','/','','82e09013-c5ee-4a2a-af16-9033164623d1','2026-12-26 06:19:36');
+INSERT INTO "visitor_events" ("id","event_type","path","referrer","visitor_key","created_at") VALUES(158,'page_view','/','','03e3631f-bd1c-4446-9606-1a79e53e9056','2026-12-26 06:45:22');
 CREATE TABLE media_assets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   asset_key TEXT NOT NULL UNIQUE,
@@ -329,10 +345,18 @@ INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES
 INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('9ac0998b-253d-406c-8be7-8dbb84d7608b','2026-12-15 04:52:28');
 INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('7d8a3f45-8eea-4621-a36f-db97d2e6d7b5','2026-12-15 05:47:29');
 INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('0fe1d026-816b-4d01-b370-67bbdc08c1e8','2026-12-15 07:16:13');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('c6993ca1-30bf-48a9-aacf-bc247edc6c84','2026-12-24 02:42:11');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('2b99b923-1c3e-46a0-9632-a729212b9e9e','2026-12-24 04:37:33');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('f2fecfad-7adc-404d-aefc-250ced736bce','2026-12-24 04:37:42');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('61d2c808-ed46-42ca-bdcf-8cf1f072cee5','2026-12-25 02:33:16');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('31d47b64-2aa6-4011-a1b1-d4cdb9e6fbfd','2026-12-26 04:56:05');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('4d4a0c2c-4074-457d-8271-a6f7ae5a5fab','2026-12-26 06:10:25');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('82e09013-c5ee-4a2a-af16-9033164623d1','2026-12-26 06:19:00');
+INSERT INTO "visitor_notification_sessions" ("session_key","notified_at") VALUES('03e3631f-bd1c-4446-9606-1a79e53e9056','2026-12-26 06:45:22');
 DELETE FROM sqlite_sequence;
 INSERT INTO "sqlite_sequence" ("name","seq") VALUES('d1_migrations',7);
 INSERT INTO "sqlite_sequence" ("name","seq") VALUES('cms_entries',33);
-INSERT INTO "sqlite_sequence" ("name","seq") VALUES('visitor_events',142);
+INSERT INTO "sqlite_sequence" ("name","seq") VALUES('visitor_events',158);
 INSERT INTO "sqlite_sequence" ("name","seq") VALUES('contact_messages',4);
 INSERT INTO "sqlite_sequence" ("name","seq") VALUES('media_assets',6);
 INSERT INTO "sqlite_sequence" ("name","seq") VALUES('project_requests',2);
